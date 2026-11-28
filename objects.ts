@@ -1,6 +1,14 @@
 import * as scoreUtils from "./scoreUtils.ts";
 import * as recipe from "./recipe.ts";
 
+// sounds
+import collectUrl from "./sfx/collect.mp3";
+import completeUrl from "./sfx/complete.mp3";
+import missUrl from "./sfx/miss.mp3";
+const sCollect = new Audio(collectUrl);
+const sComplete = new Audio(completeUrl);
+const sMiss = new Audio(missUrl);
+
 //types / classes
 type FruitType = { color: string; radius: number };
 
@@ -93,16 +101,24 @@ function applyCutRules(name: string) {
   if (recipe.isDoNotCut(name)) {
     scoreUtils.addScore(-DO_NOT_CUT_PENALTY);
     recipe.removeIngredient(name);
+    playSound(sMiss);
   } else if (recipe.needs(name)) {
     scoreUtils.addScore(recipe.getPoints(name));
     recipe.removeIngredient(name);
+    playSound(sCollect);
   }
 
   if (recipe.isComplete()) {
     scoreUtils.addScore(RECIPE_BONUS);
     recipe.newRecipe();
     fruits = [];
+    playSound(sComplete);
   }
+}
+
+function playSound(audio: HTMLAudioElement) {
+  audio.currentTime = 0;
+  audio.play().catch((err) => console.log(`Playback failed:`, err));
 }
 
 // export
