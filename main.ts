@@ -66,6 +66,7 @@ function resetGame() {
   prevPos = { x: 0, y: 0 };
   scoreUtils.resetScore();
   recipe.newRecipe();
+  objects.clear();
   timer.startTimer(GAME_MS, resetGame);
 
   //stopped here

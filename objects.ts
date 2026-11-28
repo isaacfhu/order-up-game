@@ -128,3 +128,8 @@ export function draw(ctx: CanvasRenderingContext2D) {
   }
   ctx.restore();
 }
+
+export function clear() {
+  fruits = [];
+  spawnTimer = 0;
+}
