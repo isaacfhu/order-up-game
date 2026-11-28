@@ -1,6 +1,7 @@
 import * as scoreUtils from "./scoreUtils.ts";
 import * as timer from "./timer.ts";
 import * as recipe from "./recipe.ts";
+import * as objects from "./objects.ts";
 
 // canvas
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
@@ -150,6 +151,7 @@ function loop() {
   timer.updateTimer();
   timer.drawTimer(ctx, canvas.width * 0.95, canvas.height * 0.05);
   requestAnimationFrame(loop);
+  objects.update(canvas.width, canvas.height);
 }
 requestAnimationFrame(loop);
 
