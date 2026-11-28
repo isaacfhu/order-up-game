@@ -33,7 +33,7 @@ let prevPos: { x: number; y: number } = { x: 0, y: 0 };
 
 // functions
 function initCanvas() {
-  canvas.style.border = "5px solid red";
+  canvas.style.border = "2px solid red";
   canvas.style.display = "block";
 
   canvas.style.width = "100vw";
@@ -117,6 +117,7 @@ function paint(x: number, y: number) {
 
   const point: TrailPoint = new TrailPoint(x, y, from.x, from.y);
   trailSet.add(point);
+  objects.cutAlong(from.x, from.y, x, y);
   prevPos = { x, y };
 }
 
@@ -160,7 +161,6 @@ requestAnimationFrame(loop);
 
 canvas.addEventListener("mousedown", (e) => {
   is_drawing = true;
-  scoreUtils.addScore(1);
 });
 
 canvas.addEventListener("mousemove", (e) => {

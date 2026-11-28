@@ -69,6 +69,42 @@ function spawnFruit(canvasW: number, canvasH: number) {
   fruits.push(new Fruit(name, x, y, vx, vy, type.radius, type.color));
 }
 
+function distanceToSegment(
+  px: number, // fruit coords
+  py: number,
+  x1: number, // swipe start
+  y1: number,
+  x2: number, // swipe end
+  y2: number,
+) {
+  const dx = x2 - x1; // distance swipe
+  const dy = y2 - y1;
+  const lengthSq = dx * dx + dy * dy;
+
+  // t = closest point (0 = start, 1 = end)
+  let t = lengthSq === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / lengthSq;
+  t = Math.max(0, Math.min(1, t));
+
+  // straight line distance
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+function applyCutRules(name: string) {
+  if (recipe.isDoNotCut(name)) {
+    scoreUtils.addScore(-DO_NOT_CUT_PENALTY);
+    recipe.removeIngredient(name);
+  } else if (recipe.needs(name)) {
+    scoreUtils.addScore(recipe.getPoints(name));
+    recipe.removeIngredient(name);
+  }
+
+  if (recipe.isComplete()) {
+    scoreUtils.addScore(RECIPE_BONUS);
+    recipe.newRecipe();
+    fruits = [];
+  }
+}
+
 // export
 
 export function update(canvasW: number, canvasH: number) {
@@ -132,4 +168,23 @@ export function draw(ctx: CanvasRenderingContext2D) {
 export function clear() {
   fruits = [];
   spawnTimer = 0;
+}
+
+export function cutAlong(
+  x1: number, // swipe start
+  y1: number,
+  x2: number, // swipe end
+  y2: number,
+) {
+  const cutNames: string[] = [];
+  const survivors: Fruit[] = [];
+
+  for (const fruit of fruits) {
+    const distance = distanceToSegment(fruit.x, fruit.y, x1, y1, x2, y2);
+    if (distance <= fruit.radius + TRAIL_HALF_WIDTH) cutNames.push(fruit.name);
+    else survivors.push(fruit);
+  }
+
+  fruits = survivors;
+  for (const name of cutNames) applyCutRules(name);
 }
