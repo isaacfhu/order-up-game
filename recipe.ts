@@ -158,3 +158,24 @@ function drawLines(
     ctx.fillText(line.text, x, y + index * PANEL_STYLE.lineHeight);
   });
 }
+
+//
+export function getNeededNames(): string[] {
+  return current.ingredients.map((i) => i.name);
+}
+
+export function getDoNotCutNames(): string[] {
+  return [...current.doNotCut];
+}
+
+export function needs(name: string): boolean {
+  return current.ingredients.some((i) => i.name === name);
+}
+
+export function isDoNotCut(name: string): boolean {
+  return current.doNotCut.includes(name);
+}
+export function getPoints(name: string): number {
+  const ingredient = current.ingredients.find((i) => i.name === name);
+  return ingredient ? ingredient.points : 0;
+}

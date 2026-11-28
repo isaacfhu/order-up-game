@@ -1,10 +1,29 @@
 import * as scoreUtils from "./scoreUtils.ts";
 import * as recipe from "./recipe.ts";
 
-//types
+//types / classes
 type FruitType = { color: string; radius: number };
 
+class Fruit {
+  constructor(
+    public name: string,
+    public x: number,
+    public y: number,
+    public vx: number,
+    public vy: number,
+    public radius: number,
+    public color: string,
+  ) {}
+}
+
 // constants
+const SPAWN_EVERY_SECONDS = 0.9;
+const DO_NOT_CUT_CHANCE = 0.3;
+const DO_NOT_CUT_PENALTY = 20;
+const RECIPE_BONUS = 50;
+const GRAVITY_FACTOR = 1.5;
+const TRAIL_HALF_WIDTH = 5;
+
 const FRUIT_TYPES: Record<string, FruitType> = {
   apple: { color: "red", radius: 30 },
   blueberry: { color: "blue", radius: 20 },
@@ -14,6 +33,62 @@ const FRUIT_TYPES: Record<string, FruitType> = {
   cherry: { color: "crimson", radius: 30 },
 };
 
+const DEFAULT_TYPE: FruitType = { color: "gray", radius: 25 };
+
+//variables
+let fruits: Fruit[] = [];
+let spawnTimer = 0;
+let lastTime = performance.now();
+
+// helper
+
+function pickName(): string | undefined {
+  const needed = recipe.getNeededNames();
+  const forbidden = recipe.getDoNotCutNames();
+
+  const wantForbidden = Math.random() < DO_NOT_CUT_CHANCE;
+  const pool = wantForbidden || needed.length === 0 ? forbidden : needed;
+
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function spawnFruit(canvasW: number, canvasH: number) {
+  const name = pickName();
+  if (!name) return;
+  const type = FRUIT_TYPES[name] ?? DEFAULT_TYPE;
+
+  // launch on x
+  const x = canvasW * (0.2 + Math.random() * 0.6);
+  const y = canvasH + type.radius;
+  const vx = (Math.random() - 0.5) * canvasW * 0.3;
+
+  // launch on y
+  const height = 0.6 + Math.random() * 25;
+  const vy = -canvasH * Math.sqrt(2 * GRAVITY_FACTOR * height);
+
+  fruits.push(new Fruit(name, x, y, vx, vy, type.radius, type.color));
+}
+
 // export
 
-export function update(canvasW: number, canvasH: number) {}
+export function update(canvasW: number, canvasH: number) {
+  const now = performance.now();
+  const dt = Math.min((now - lastTime) / 1000, 0.05);
+  lastTime = now;
+
+  spawnTimer += dt;
+  if (spawnTimer >= SPAWN_EVERY_SECONDS) {
+    spawnTimer = 0;
+    spawnFruit(canvasW, canvasH);
+  }
+
+  const gravity = canvasH * GRAVITY_FACTOR;
+  for (const fruit of fruits) {
+    fruit.vy += gravity * dt;
+    fruit.x += fruit.vx * dt;
+    fruit.y += fruit.vx * dt;
+  }
+
+  // rm bottom fruits
+  fruits = fruits.filter((f) => f.y - f.radius < canvasH || f.vy <= 0);
+}
