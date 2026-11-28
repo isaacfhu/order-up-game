@@ -35,10 +35,9 @@ let prevPos: { x: number; y: number } = { x: 0, y: 0 };
 function initCanvas() {
   canvas.style.border = "5px solid red";
   canvas.style.display = "block";
-  /*
+
   canvas.style.width = "100vw";
-  canvas.style.height = "100vh"; 
-  */
+  canvas.style.height = "100vh";
 
   resizeCanvas();
   window.addEventListener("resize", resizeCanvas);

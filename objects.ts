@@ -100,6 +100,7 @@ export function draw(ctx: CanvasRenderingContext2D) {
   ctx.font = "bold 14px Arial";
 
   for (const fruit of fruits) {
+    // body
     ctx.beginPath();
     ctx.arc(fruit.x, fruit.y, fruit.radius, 0, Math.PI * 2);
     ctx.fillStyle = fruit.color;
@@ -108,9 +109,22 @@ export function draw(ctx: CanvasRenderingContext2D) {
     ctx.lineWidth = 2;
     ctx.stroke();
 
+    //label
+    ctx.font = `bold 14px arial`;
+
+    const maxWidth = fruit.radius * 2;
+    let fontSize = 14;
+    const width = ctx.measureText(fruit.name).width;
+    if (width > maxWidth) {
+      fontSize = Math.max(9, Math.floor((fontSize * maxWidth) / width));
+      ctx.font = `bold ${fontSize}px Arial`;
+    }
+
     ctx.lineWidth = 3;
     ctx.strokeStyle = "white";
     ctx.strokeText(fruit.name, fruit.x, fruit.y);
+    ctx.fillStyle = "black";
+    ctx.fillText(fruit.name, fruit.x, fruit.y);
   }
   ctx.restore();
 }
