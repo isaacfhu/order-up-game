@@ -1,5 +1,6 @@
 import * as scoreUtils from "./scoreUtils.ts";
 import * as recipe from "./recipe.ts";
+import * as sounds from "./sounds.ts";
 
 // sounds
 import collectUrl from "./sfx/collect.mp3";
@@ -29,16 +30,16 @@ const SPAWN_EVERY_SECONDS = 0.9;
 const DO_NOT_CUT_CHANCE = 0.3;
 const DO_NOT_CUT_PENALTY = 20;
 const RECIPE_BONUS = 50;
-const GRAVITY_FACTOR = 1;
+const GRAVITY_FACTOR = 0.75;
 const TRAIL_HALF_WIDTH = 5;
 
 const FRUIT_TYPES: Record<string, FruitType> = {
   apple: { color: "red", radius: 30 },
   blueberry: { color: "blue", radius: 20 },
   orange: { color: "orange", radius: 30 },
-  grape: { color: "purple", radius: 30 },
-  coconut: { color: "saddlebrown", radius: 30 },
-  cherry: { color: "crimson", radius: 30 },
+  grape: { color: "purple", radius: 25 },
+  coconut: { color: "saddlebrown", radius: 40 },
+  cherry: { color: "crimson", radius: 20 },
 };
 
 const DEFAULT_TYPE: FruitType = { color: "gray", radius: 25 };
@@ -101,24 +102,19 @@ function applyCutRules(name: string) {
   if (recipe.isDoNotCut(name)) {
     scoreUtils.addScore(-DO_NOT_CUT_PENALTY);
     recipe.removeIngredient(name);
-    playSound(sMiss);
+    sounds.playSound(sMiss);
   } else if (recipe.needs(name)) {
     scoreUtils.addScore(recipe.getPoints(name));
     recipe.removeIngredient(name);
-    playSound(sCollect);
+    sounds.playSound(sCollect);
   }
 
   if (recipe.isComplete()) {
     scoreUtils.addScore(RECIPE_BONUS);
     recipe.newRecipe();
     fruits = [];
-    playSound(sComplete);
+    sounds.playSound(sComplete);
   }
-}
-
-function playSound(audio: HTMLAudioElement) {
-  audio.currentTime = 0;
-  audio.play().catch((err) => console.log(`Playback failed:`, err));
 }
 
 // export

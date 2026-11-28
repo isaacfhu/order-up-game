@@ -2,6 +2,7 @@ import * as scoreUtils from "./scoreUtils.ts";
 import * as timer from "./timer.ts";
 import * as recipe from "./recipe.ts";
 import * as objects from "./objects.ts";
+import * as sounds from "./sounds.ts";
 
 // canvas
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
@@ -12,7 +13,7 @@ const COLOR_CREAM_RGB = "255, 255, 240";
 const TRAIL_RGB = "0, 26, 255";
 
 const GAME_MS = 60_000;
-const FADE_MS = 3000;
+const FADE_MS = 1_000;
 
 const trailSet = new Set<TrailPoint>();
 
@@ -68,8 +69,6 @@ function resetGame() {
   recipe.newRecipe();
   objects.clear();
   timer.startTimer(GAME_MS, resetGame);
-
-  //stopped here
 }
 
 function getMousePos(e: MouseEvent) {
@@ -161,6 +160,7 @@ requestAnimationFrame(loop);
 
 canvas.addEventListener("mousedown", (e) => {
   is_drawing = true;
+  sounds.startMusic();
 });
 
 canvas.addEventListener("mousemove", (e) => {
