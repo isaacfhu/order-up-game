@@ -21,7 +21,7 @@ const SPAWN_EVERY_SECONDS = 0.9;
 const DO_NOT_CUT_CHANCE = 0.3;
 const DO_NOT_CUT_PENALTY = 20;
 const RECIPE_BONUS = 50;
-const GRAVITY_FACTOR = 1.5;
+const GRAVITY_FACTOR = 1;
 const TRAIL_HALF_WIDTH = 5;
 
 const FRUIT_TYPES: Record<string, FruitType> = {
@@ -63,7 +63,7 @@ function spawnFruit(canvasW: number, canvasH: number) {
   const vx = (Math.random() - 0.5) * canvasW * 0.3;
 
   // launch on y
-  const height = 0.6 + Math.random() * 25;
+  const height = 0.6 + Math.random() * 0.25;
   const vy = -canvasH * Math.sqrt(2 * GRAVITY_FACTOR * height);
 
   fruits.push(new Fruit(name, x, y, vx, vy, type.radius, type.color));
@@ -86,9 +86,31 @@ export function update(canvasW: number, canvasH: number) {
   for (const fruit of fruits) {
     fruit.vy += gravity * dt;
     fruit.x += fruit.vx * dt;
-    fruit.y += fruit.vx * dt;
+    fruit.y += fruit.vy * dt;
   }
 
   // rm bottom fruits
   fruits = fruits.filter((f) => f.y - f.radius < canvasH || f.vy <= 0);
+}
+
+export function draw(ctx: CanvasRenderingContext2D) {
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = "bold 14px Arial";
+
+  for (const fruit of fruits) {
+    ctx.beginPath();
+    ctx.arc(fruit.x, fruit.y, fruit.radius, 0, Math.PI * 2);
+    ctx.fillStyle = fruit.color;
+    ctx.fill();
+    ctx.strokeStyle = "black"; //add or remove later **
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = "white";
+    ctx.strokeText(fruit.name, fruit.x, fruit.y);
+  }
+  ctx.restore();
 }

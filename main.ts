@@ -146,12 +146,13 @@ timer.startTimer(GAME_MS, resetGame);
 
 function loop() {
   updateTrailFade();
+  objects.update(canvas.width, canvas.height);
+  objects.draw(ctx);
   scoreUtils.drawScoreZone(ctx);
   recipe.drawRecipe(ctx, canvas.width * 0.95, canvas.height * 0.95);
   timer.updateTimer();
   timer.drawTimer(ctx, canvas.width * 0.95, canvas.height * 0.05);
   requestAnimationFrame(loop);
-  objects.update(canvas.width, canvas.height);
 }
 requestAnimationFrame(loop);
 
