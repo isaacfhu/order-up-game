@@ -3,6 +3,7 @@ import * as timer from "./timer.ts";
 import * as recipe from "./recipe.ts";
 import * as objects from "./objects.ts";
 import * as sounds from "./sounds.ts";
+import * as intro from "./intro.ts";
 
 // canvas
 const canvas = document.getElementById("game-canvas") as HTMLCanvasElement;
@@ -30,6 +31,7 @@ class TrailPoint {
 }
 
 // variables
+let gameState: "intro" | "playing" = "intro";
 let is_drawing = false;
 let prevPos: { x: number; y: number } = { x: 0, y: 0 };
 
@@ -143,9 +145,15 @@ function updateTrailFade() {
 
 initCanvas();
 recipe.newRecipe();
-timer.startTimer(GAME_MS, resetGame);
 
 function loop() {
+  if (gameState === "intro") {
+    clearCanvas();
+    intro.drawIntro(ctx, canvas.width, canvas.height, GAME_MS / 1000);
+    requestAnimationFrame(loop);
+    return;
+  }
+
   updateTrailFade();
   objects.update(canvas.width, canvas.height);
   objects.draw(ctx);
@@ -160,8 +168,15 @@ requestAnimationFrame(loop);
 // events
 
 canvas.addEventListener("mousedown", (e) => {
-  is_drawing = true;
   sounds.startMusic();
+
+  if (gameState === "intro") {
+    gameState = "playing";
+    resetGame();
+    return;
+  }
+
+  is_drawing = true;
 });
 
 canvas.addEventListener("mousemove", (e) => {
