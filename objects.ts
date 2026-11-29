@@ -25,13 +25,31 @@ class Fruit {
   ) {}
 }
 
+class Piece {
+  constructor(
+    public x: number,
+    public y: number,
+    public vx: number,
+    public vy: number,
+    public radius: number,
+    public color: string,
+    public cutAngle: number,
+    public side: 0 | 1,
+    public spin: number, // radian/s
+    public rotation: number = 0,
+    public age: number = 0,
+  ) {}
+}
+
 // constants
 const SPAWN_EVERY_SECONDS = 0.9;
 const DO_NOT_CUT_CHANCE = 0.3;
 const DO_NOT_CUT_PENALTY = 20;
 const RECIPE_BONUS = 50;
 const GRAVITY_FACTOR = 0.75;
-const TRAIL_HALF_WIDTH = 5;
+const TRAIL_RADIUS = 5;
+const PIECE_LIFE = 1.0;
+const SPLIT_PUSH = 150; // px/s
 
 const FRUIT_TYPES: Record<string, FruitType> = {
   apple: { color: "red", radius: 30 },
@@ -46,6 +64,7 @@ const DEFAULT_TYPE: FruitType = { color: "gray", radius: 25 };
 
 //variables
 let fruits: Fruit[] = [];
+let pieces: Piece[] = [];
 let spawnTimer = 0;
 let lastTime = performance.now();
 
@@ -101,19 +120,40 @@ function distanceToSegment(
 function applyCutRules(name: string) {
   if (recipe.isDoNotCut(name)) {
     scoreUtils.addScore(-DO_NOT_CUT_PENALTY);
-    recipe.removeIngredient(name);
     sounds.playSound(sMiss);
   } else if (recipe.needs(name)) {
     scoreUtils.addScore(recipe.getPoints(name));
     recipe.removeIngredient(name);
     sounds.playSound(sCollect);
-  }
 
-  if (recipe.isComplete()) {
-    scoreUtils.addScore(RECIPE_BONUS);
-    recipe.newRecipe();
-    fruits = [];
-    sounds.playSound(sComplete);
+    if (recipe.isComplete()) {
+      scoreUtils.addScore(RECIPE_BONUS);
+      recipe.newRecipe();
+      fruits = [];
+      sounds.playSound(sComplete);
+    }
+  }
+}
+
+function splitFruit(fruit: Fruit, angle: number) {
+  const nx = -Math.sin(angle);
+  const ny = Math.cos(angle);
+
+  for (const side of [0, 1] as const) {
+    const dir = side === 0 ? 1 : -1;
+    pieces.push(
+      new Piece(
+        fruit.x,
+        fruit.y,
+        fruit.vx + nx * SPLIT_PUSH * dir,
+        fruit.vy + ny * SPLIT_PUSH * dir,
+        fruit.radius,
+        fruit.color,
+        angle,
+        side,
+        dir * (2 + Math.random() * 2),
+      ),
+    );
   }
 }
 
@@ -136,9 +176,17 @@ export function update(canvasW: number, canvasH: number) {
     fruit.x += fruit.vx * dt;
     fruit.y += fruit.vy * dt;
   }
-
   // rm bottom fruits
   fruits = fruits.filter((f) => f.y - f.radius < canvasH || f.vy <= 0);
+
+  for (const piece of pieces) {
+    piece.vy += gravity * dt;
+    piece.x += piece.vx * dt;
+    piece.y += piece.vy * dt;
+    piece.rotation += piece.spin * dt;
+    piece.age += dt;
+  }
+  pieces = pieces.filter((p) => p.age < PIECE_LIFE && p.y - p.radius < canvasH);
 }
 
 export function draw(ctx: CanvasRenderingContext2D) {
@@ -173,12 +221,41 @@ export function draw(ctx: CanvasRenderingContext2D) {
     ctx.strokeText(fruit.name, fruit.x, fruit.y);
     ctx.fillStyle = "black";
     ctx.fillText(fruit.name, fruit.x, fruit.y);
+    //ctx.restore();
   }
+
+  for (const piece of pieces) {
+    ctx.save();
+    ctx.globalAlpha = 1 - piece.age / PIECE_LIFE;
+    ctx.translate(piece.x, piece.y);
+    ctx.rotate(piece.cutAngle + piece.rotation);
+
+    const start = piece.side === 0 ? 0 : Math.PI;
+    ctx.beginPath();
+    ctx.arc(0, 0, piece.radius, start, start + Math.PI);
+    ctx.closePath();
+    ctx.fillStyle = piece.color;
+    ctx.fill();
+    ctx.strokeStyle = "black";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // pale line
+    ctx.beginPath();
+    ctx.moveTo(-piece.radius, 0);
+    ctx.lineTo(piece.radius, 0);
+    ctx.strokeStyle = "rgba(255, 255, 220, 0.9)";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.restore();
+  }
+
   ctx.restore();
 }
 
 export function clear() {
   fruits = [];
+  pieces = [];
   spawnTimer = 0;
 }
 
@@ -188,13 +265,26 @@ export function cutAlong(
   x2: number, // swipe end
   y2: number,
 ) {
+  const dx = x2 - x1;
+  const dy = y2 - y1;
+
+  let angle: number;
+
+  if (dx === 0 && dy === 0) {
+    angle = Math.random() * Math.PI;
+  } else {
+    angle = Math.atan2(dy, dx);
+  }
+
   const cutNames: string[] = [];
   const survivors: Fruit[] = [];
 
   for (const fruit of fruits) {
     const distance = distanceToSegment(fruit.x, fruit.y, x1, y1, x2, y2);
-    if (distance <= fruit.radius + TRAIL_HALF_WIDTH) cutNames.push(fruit.name);
-    else survivors.push(fruit);
+    if (distance <= fruit.radius + TRAIL_RADIUS) {
+      cutNames.push(fruit.name);
+      splitFruit(fruit, angle);
+    } else survivors.push(fruit);
   }
 
   fruits = survivors;

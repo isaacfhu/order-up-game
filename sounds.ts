@@ -21,3 +21,8 @@ export function playSound(audio: HTMLAudioElement) {
   audio.currentTime = 0;
   audio.play().catch((err) => console.log(`SFX Playback failed:`, err));
 }
+
+// mute
+export function toggleMute() {
+  music.muted = !music.muted;
+}

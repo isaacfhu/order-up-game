@@ -10,7 +10,8 @@ const ctx = canvas.getContext("2d")!;
 
 // constants
 const COLOR_CREAM_RGB = "255, 255, 240";
-const TRAIL_RGB = "0, 26, 255";
+const TRAIL_RGB = "66, 66, 66";
+const TRAIL_WIDTH = 10;
 
 const GAME_MS = 60_000;
 const FADE_MS = 1_000;
@@ -102,7 +103,7 @@ function drawSegment(
   opacity: number,
 ) {
   ctx.beginPath();
-  ctx.lineWidth = 10;
+  ctx.lineWidth = TRAIL_WIDTH;
   ctx.lineCap = "round";
   ctx.lineJoin = "round";
   ctx.strokeStyle = `rgba(${TRAIL_RGB}, ${opacity})`;
@@ -171,6 +172,9 @@ canvas.addEventListener("mousemove", (e) => {
 
 canvas.addEventListener("mouseup", () => resetPrevPos());
 
+window.addEventListener("keydown", (e) => {
+  if (e.key === "m" || e.key === "M") sounds.toggleMute();
+});
 /*
 const RADIUS = 1;
 
