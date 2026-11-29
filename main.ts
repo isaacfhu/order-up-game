@@ -12,10 +12,10 @@ const ctx = canvas.getContext("2d")!;
 // constants
 const COLOR_CREAM_RGB = "255, 255, 240";
 const TRAIL_RGB = "66, 66, 66";
-const TRAIL_WIDTH = 10;
+const TRAIL_WIDTH = 8;
 
 const GAME_MS = 60_000;
-const FADE_MS = 1_000;
+const FADE_MS = 500;
 
 const trailSet = new Set<TrailPoint>();
 
@@ -51,8 +51,8 @@ function initCanvas() {
 
   scoreUtils.initScoreCanvas(
     ctx,
-    150,
-    75,
+    200,
+    100,
     "rgba(155, 250, 155, 0.85)",
     "purple",
     "Score: 0",

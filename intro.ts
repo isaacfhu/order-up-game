@@ -1,4 +1,4 @@
-const TITLE = "Order Up Fruits";
+const TITLE = "Order Up Game";
 const TITLE_SCALE = 1.6;
 
 function getRules(seconds: number): string[] {

@@ -1,5 +1,7 @@
 # Order Up Fruits
 
+Play here: https://isaacfhu.github.io/order-up-game/
+
 Browser game built with TypeScript and the HTML Canvas API.
 Swipe your mouse to slice the fruit that matches the current recipe, avoid the ones you must not cut, and score as much as you can before the 60-second timer runs out.
 
