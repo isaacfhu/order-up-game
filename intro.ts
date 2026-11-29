@@ -70,7 +70,7 @@ export function drawIntro(
   // bg , panel
   ctx.fillStyle = "rgba(0,0,0, 0.35)";
   ctx.fillRect(0, 0, canvasW, canvasH);
-  ctx.fillStyle = "rgba(255,255,255, 0.95";
+  ctx.fillStyle = "rgba(255,255,255, 0.95)";
   ctx.fillRect(panelX, panelY, panelW, panelH);
   ctx.strokeStyle = "black";
   ctx.lineWidth = 2;
@@ -99,7 +99,7 @@ export function drawIntro(
   ctx.textAlign = "center";
   ctx.globalAlpha = 0.65 + 0.35 * Math.sin(Date.now() / 300);
   ctx.font = `bold ${fontSize * 1.2}px Arial`;
-  ctx.fillText("Click anywhere to start", canvasH / 2, y + lineHeight * 0.25);
+  ctx.fillText("Click anywhere to start", canvasW / 2, y + lineHeight * 0.25);
 
   ctx.restore();
 }
